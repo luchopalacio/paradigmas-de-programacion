@@ -1,0 +1,586 @@
+import evento.*
+
+describe "Test para la bebida" {
+  test "Cuántos barriles se necesitan para 81 invitados" {
+    assert.equals(3, barril.cantidadPara(81))
+  }
+  test "Cuántos barriles se necesitan para 80 invitados" {
+    assert.equals(2, barril.cantidadPara(80))
+  }
+  test "Cuántos barriles se necesitan para 79 invitados" {
+    assert.equals(2, barril.cantidadPara(79))
+  }
+  test "Cuál es el costo de la bebida para 10 invitados" {
+    assert.equals(300, barril.costoPara(10))
+  }
+  test "Cuál es el costo de la bebida para 80 invitados" {
+    assert.equals(600, barril.costoPara(80))
+  }
+}
+
+// Adaptados de la entrega 1
+describe "Test para los caterings" {
+  const fiestaDe20Invitados = object { method invitados() = 20 }
+  const fiestaDe25Invitados = object { method invitados() = 25 }
+  const fiestaDe30Invitados = object { method invitados() = 30 }
+  const fiestaDe40Invitados = object { method invitados() = 40 }
+  const fiestaDe42Invitados = object { method invitados() = 42 }
+
+  test "Cuánto cobra Doña Rosa de servicio por 40 invitados" {
+    assert.equals(800, donaRosa.cobraSinBebida(fiestaDe40Invitados))
+  }
+  test "Cuánto cobra Doña Rosa en total (servicio y bebida) por 40 invitados" {
+    assert.equals(1100, donaRosa.cobra(fiestaDe40Invitados))
+  }
+  test "Cuánto cobra El Bodegón en total por 20 invitados" {
+    assert.equals(900, elBodegon.cobra(fiestaDe20Invitados))
+  }
+  test "Cuánto cobra El Bodegón en total por 25 invitados" {
+    assert.equals(900, elBodegon.cobra(fiestaDe25Invitados))
+  }
+  test "Cuánto cobra El Bodegón en total por 30 invitados" {
+    assert.equals(1075, elBodegon.cobra(fiestaDe30Invitados))
+  }
+  test "Cuánto cobra Pizzas Nico de servicio por 42 invitados" {
+    assert.equals(1750, pizzasNico.cobraSinBebida(fiestaDe42Invitados))
+  }
+  test "Cuánto cobra Pizzas Nico de servicio por 40 invitados" {
+    assert.equals(1400, pizzasNico.cobraSinBebida(fiestaDe40Invitados))
+  }
+  test "Cuánto cobra Pizzas Nico en total (servicio y bebida) por 40 invitados" {
+    assert.equals(1700, pizzasNico.cobra(fiestaDe40Invitados))
+  }
+  test "Cuánto cobra Pizzas Nico en total (servicio y bebida) por 42 invitados" {
+    assert.equals(2350, pizzasNico.cobra(fiestaDe42Invitados))
+  }
+}
+
+// FIXTURE COMPARTIDO: fiestas, clientes y agencia
+describe "Fixture compartido: fiestas, clientes y agencia" {
+
+  // Proveedores 
+  const losTilos = new Salon(precioPorSector = 500) 
+  const marta = new Organizador(precioPorSector = 600) 
+  const eliana = new Organizador(precioPorSector = 1500) 
+  const losPibes = new EquipoDeMozos(mozosPorSector = 2) 
+  const dodain = new EquipoDeMozos(mozosPorSector = 3) 
+  const escudo = new Seguridad(recargoPorFiestaLarga = 10) 
+  const silvina = new Seguridad(recargoPorFiestaLarga = 25)
+
+  // Sectores y fiestas (inicializados y adaptados de la entrega 1)
+  const sectorFamilia = new SectorPorMesas(mesas = 6, invitadosPorMesa = 4)
+  const sectorFacu = new SectorPorGrupos(grupos = 3, integrantesPorGrupo = 4, acompanantesPorGrupo = 2)
+  const fiestaIsabella = new Fiesta(duracion = 4, sectores = [sectorFamilia, sectorFacu])  // adaptada de la entrega 1
+
+  const fiestaMilena = new Fiesta(duracion = 6, sectores = [
+    new SectorPorMesas(mesas = 3, invitadosPorMesa = 4),
+    new SectorPorGrupos(grupos = 2, integrantesPorGrupo = 3, acompanantesPorGrupo = 1)
+  ])
+
+  const fiestaDamian = new Fiesta(duracion = 8, sectores = [
+    new SectorPorMesas(mesas = 6, invitadosPorMesa = 5),
+    new SectorPorMesas(mesas = 5, invitadosPorMesa = 4),
+    new SectorPorGrupos(grupos = 2, integrantesPorGrupo = 5),
+    new SectorPorGrupos(grupos = 4, integrantesPorGrupo = 2, acompanantesPorGrupo = 2)
+  ])
+
+  // Clientes (20% de presupuesto por defecto; solo Isabella tiene 60%) 
+  const isabella = new Cliente(ahorros = 2750, fiesta = fiestaIsabella, porcentajeDePresupuesto = 0.6)
+  const milena = new Cliente(ahorros = 2000, fiesta = fiestaMilena)
+  const damian = new Cliente(ahorros = 250000, fiesta = fiestaDamian, criterioDeDerroche = criterioFiestero)  
+  const tomas = new Cliente(ahorros = 250000, fiesta = fiestaIsabella, criterioDeDerroche = criterioFiestero)  
+
+  // Agencia: representa a los diez proveedores
+  const proveedoresDeLaAgencia = [losTilos, marta, eliana, losPibes, dodain, escudo, silvina, donaRosa, elBodegon, pizzasNico]
+  const agencia = new Agencia()
+
+  method initialize() {
+    proveedoresDeLaAgencia.forEach({ proveedor => agencia.incorporar(proveedor) })
+    marta.sumarExperiencia(1200)
+    eliana.sumarExperiencia(800)
+    dodain.sumarExperiencia(495)
+    silvina.sumarExperiencia(396)
+  }
+
+  // --------------------TESTS DE LA ENTREGA 2------------------------
+  // ---------------- Fiestas (punto 1) ----------------
+
+  // 1. Respecto a las fiestas (punto 1)
+test "Cuántos invitados tiene la fiesta de Isabella y si es complicada" {
+    assert.equals(42, fiestaIsabella.invitados())
+    assert.equals(2, fiestaIsabella.cantidadDeSectores())
+    assert.notThat(fiestaIsabella.esComplicada())
+    assert.notThat(fiestaIsabella.esLarga())
+  }
+
+  test "Cuántos invitados tiene la fiesta de Milena y si es larga" {
+    assert.equals(20, fiestaMilena.invitados())
+    assert.that(fiestaMilena.esLarga())
+  }
+
+  test "Cuántos invitados tiene la fiesta de Damián y si es complicada" {
+    assert.equals(76, fiestaDamian.invitados())
+    assert.equals(4, fiestaDamian.cantidadDeSectores())
+    assert.that(fiestaDamian.esComplicada())
+  }
+
+  test "El sector de la familia tiene 24 invitados" {
+    assert.equals(24, sectorFamilia.invitados())
+  }
+
+  test "El sector de la facu tiene 18 invitados" {
+    assert.equals(18, sectorFacu.invitados())
+  }
+
+  // 2. Respecto a los proveedores, con fiestas de resguardo (puntos 1 y 2)
+
+  test "Cuánto cobra Los Tilos por una fiesta de 3 sectores y 2 horas" {
+    const fiestaDeResguardo = object {
+      method cantidadDeSectores() = 3
+      method duracion() = 2
+    }
+    assert.equals(3000, losTilos.cobra(fiestaDeResguardo))
+  }
+
+  test "Cuánto cobra Marta por una fiesta de 3 sectores no complicada" {
+    const fiestaDeResguardo = object {
+      method cantidadDeSectores() = 3
+      method esComplicada() = false
+    }
+    assert.equals(2340, marta.cobra(fiestaDeResguardo))
+  }
+
+  test "Cuánto cobra Marta por una fiesta complicada de 5 sectores" {
+    const fiestaDeResguardo = object {
+      method cantidadDeSectores() = 5
+      method esComplicada() = true
+    }
+    assert.equals(4680, marta.cobra(fiestaDeResguardo))
+  }
+
+  test "Cuánto cobran Los Pibes por una fiesta de 3 sectores y 2 horas" {
+    const fiestaDeResguardo = object {
+      method cantidadDeSectores() = 3
+      method duracion() = 2
+    }
+    assert.equals(600, losPibes.cobra(fiestaDeResguardo))
+  }
+
+  test "Cuánto cobra Escudo por una fiesta de 3 sectores y 2 horas" {
+    const fiestaDeResguardo = object {
+      method cantidadDeSectores() = 3
+      method esLarga() = false
+    }
+    assert.equals(300, escudo.cobra(fiestaDeResguardo))
+  }
+
+  test "Cuánto cobra Escudo por una fiesta de 3 sectores y 7 horas" {
+    const fiestaDeResguardo = object {
+      method cantidadDeSectores() = 3
+      method esLarga() = true
+    }
+    assert.equals(330, escudo.cobra(fiestaDeResguardo))
+  }
+
+  test "Cuánto cobra Doña Rosa por una fiesta de 40 invitados" {
+    const fiestaDeResguardo = object {
+      method invitados() = 40
+    }
+    assert.equals(1100, donaRosa.cobra(fiestaDeResguardo))
+  }
+
+  test "Cuánto cobra El Bodegón por una fiesta de 30 invitados" {
+    const fiestaDeResguardo = object {
+      method invitados() = 30
+    }
+    assert.equals(1075, elBodegon.cobra(fiestaDeResguardo))
+  }
+
+  test "Cuánto cobra Pizzas Nico por una fiesta de 42 invitados" {
+    const fiestaDeResguardo = object {
+      method invitados() = 42
+    }
+    assert.equals(2350, pizzasNico.cobra(fiestaDeResguardo))
+  }
+
+  // ---------------- Proveedores con las fiestas de los clientes (punto 2) ----------------
+
+  test "Cuanto cobra Los Tilos por la fiesta de Isabella" {
+    assert.equals(4000, losTilos.cobra(fiestaIsabella))
+  }
+
+  test "Cuanto cobra Marta por la fiesta de Isabella" {     // REGRESION
+    assert.equals(1560, marta.cobra(fiestaIsabella))
+  }
+
+  test "Cuanto cobra Marta por la fiesta de Damian" {       // REGRESION
+    assert.equals(3744, marta.cobra(fiestaDamian))
+  }
+
+  test "Cuanto cobra Eliana por la fiesta de Damian" {      // REGRESION
+    assert.equals(8640, eliana.cobra(fiestaDamian))
+  }
+
+  test "Cuanto cobran Los Pibes por la fiesta de Isabella" {   
+    assert.equals(800, losPibes.cobra(fiestaIsabella))
+  }
+
+  test "Cuanto cobra Dodain por la fiesta de Damian" {
+    assert.equals(4800, dodain.cobra(fiestaDamian))
+  }
+
+  test "Cuanto cobra Escudo por la fiesta de Isabella" {
+    assert.equals(200, escudo.cobra(fiestaIsabella))
+  }
+
+  test "Cuanto cobra Escudo por la fiesta de Milena" {
+    assert.equals(220, escudo.cobra(fiestaMilena))
+  }
+
+  test "Cuanto cobra Silvina por la fiesta de Damian" {     // REGRESION
+    assert.equals(500, silvina.cobra(fiestaDamian))
+  }
+
+  test "Cuanto cobra Doña Rosa por la fiesta de Damian" {
+    assert.equals(2120, donaRosa.cobra(fiestaDamian))
+  }
+
+  // ---------------- Contratación (punto 3) ----------------
+
+  test "Un cliente recién creado no gastó nada ni tiene servicios" {
+    assert.equals(0, isabella.gastado())
+    assert.equals(0, isabella.cantidadDeServicios())
+  }
+
+  test "Isabella contrata a Escudo: sus ahorros bajan y se actualiza su presupuesto máximo" {
+    isabella.contratar(escudo)
+    assert.equals(2550, isabella.ahorros())
+    assert.equals(1530, isabella.presupuestoMaximo())
+  }
+
+  test "Isabella contrata a Escudo y a El Bodegón: 2 servicios por $1.695" {
+    isabella.contratar(escudo)
+    isabella.contratar(elBodegon)
+    assert.equals(2, isabella.cantidadDeServicios())
+    assert.equals(1695, isabella.gastado())
+  }
+
+  test "Isabella intenta contratar a Los Tilos: da error y su estado no cambia" {
+    assert.throwsExceptionWithMessage(
+      "El servicio cuesta 4000 y el presupuesto máximo es 1650",
+      { isabella.contratar(losTilos) }
+    )
+    assert.equals(2750, isabella.ahorros())
+    assert.equals(0, isabella.cantidadDeServicios())
+    assert.equals(0, isabella.gastado())
+  }
+
+  test "Isabella contrata a Escudo y a El Bodegón: no es derrochona" {
+    isabella.contratar(escudo)
+    isabella.contratar(elBodegon)
+    assert.notThat(isabella.esDerrochon())
+  }
+
+  test "Isabella ahorra $5.000 y contrata a Los Tilos: es derrochona" {
+    isabella.ahorrar(5000)
+    isabella.contratar(losTilos)
+    assert.that(isabella.esDerrochon())
+  }
+
+  test "Damián contrata a Los Tilos: gasta $16.000 y no es derrochón porque su fiesta es larga" {
+    damian.contratar(losTilos)
+    assert.equals(16000, damian.gastado())
+    assert.notThat(damian.esDerrochon())
+  }
+
+  test "Tomás contrata a Los Tilos: gasta $4.000 y es derrochón porque su fiesta no es larga" {
+    tomas.contratar(losTilos)
+    assert.equals(4000, tomas.gastado())
+    assert.that(tomas.esDerrochon())
+  }
+
+  test "Milena ahorra $100.000 y contrata a Los Tilos: es derrochona (no es fiestera)" {
+    milena.ahorrar(100000)
+    milena.contratar(losTilos)
+    assert.equals(6000, milena.gastado())
+    assert.that(milena.esDerrochon())
+  }
+
+  test "Milena contrata dos veces a Silvina y dos a Escudo: 4 servicios y 2 proveedores sin repetir" {
+    milena.ahorrar(100000)
+    milena.contratar(silvina)
+    milena.contratar(silvina)
+    milena.contratar(escudo)
+    milena.contratar(escudo)
+    assert.equals(4, milena.cantidadDeServicios())
+    assert.equals(#{silvina, escudo}, milena.proveedoresContratados())
+  }
+
+  // ---------------- Test de isabella de la entrega 1, adaptado ----------------
+
+  test "Cuántos invitados tiene inicialmente la fiesta de Isabella" {
+    assert.equals(42, isabella.fiesta().invitados())
+  }
+
+  test "Cuál es el presupuesto máximo de Isabella" {
+    assert.equals(1650, isabella.presupuestoMaximo())
+  }
+
+  test "Saber si Isabella puede contratar a Doña Rosa" {
+    assert.that(isabella.puedeContratar(donaRosa))
+  }
+
+  test "El barril pasa a costar $500. Saber si Isabella puede contratar a Doña Rosa" {
+    barril.cambiarPrecio(500)
+    assert.notThat(isabella.puedeContratar(donaRosa))
+  }
+
+  test "El barril pasa a costar $500. Saber si Isabella puede contratar a El Bodegón" {
+    barril.cambiarPrecio(500)
+    assert.that(isabella.puedeContratar(elBodegon))
+  }
+
+  test "El barril pasa a costar $500 y Isabella ahorra $2.000 más. Saber si puede contratar a Doña Rosa" {
+    barril.cambiarPrecio(500)
+    isabella.ahorrar(2000)
+    assert.that(isabella.puedeContratar(donaRosa))
+  }
+
+  test "Saber si Isabella puede contratar a El Bodegón" {
+    assert.that(isabella.puedeContratar(elBodegon))
+  }
+
+  test "Saber si Isabella puede contratar a Pizzas Nico" {
+    assert.notThat(isabella.puedeContratar(pizzasNico))
+  }
+
+  test "Isabella ahorra $1.000 más. Saber si puede contratar a Pizzas Nico" {
+    isabella.ahorrar(1000)
+    assert.notThat(isabella.puedeContratar(pizzasNico))
+  }
+
+  test "Isabella ahorra $2.000 más. Saber si puede contratar a Pizzas Nico" {
+    isabella.ahorrar(2000)
+    assert.that(isabella.puedeContratar(pizzasNico))
+  }
+
+  // ---------------- Agencia (punto 4, grupal) ----------------
+
+  test "A qué proveedores puede pagar Isabella" {
+    assert.equals(
+      #{donaRosa, elBodegon, marta, losPibes, dodain, escudo, silvina},
+      agencia.proveedoresQuePuedePagar(isabella).asSet()
+    )
+  }
+
+
+  test "A qué proveedores puede pagar Milena" {
+    assert.equals(#{escudo, silvina}, agencia.proveedoresQuePuedePagar(milena).asSet())
+  }
+
+
+  test "A qué proveedores puede pagar Damián" {
+    assert.equals(
+      #{losTilos, marta, eliana, losPibes, dodain, escudo, silvina, donaRosa, elBodegon, pizzasNico},
+      agencia.proveedoresQuePuedePagar(damian).asSet()
+    )
+  }
+
+  test "La agencia desvincula a Silvina. A qué proveedores puede pagar Milena" {
+    agencia.desvincular(silvina)
+    assert.equals(#{escudo}, agencia.proveedoresQuePuedePagar(milena).asSet())
+  }
+
+  // --------------------TESTS DE LA ENTREGA 3------------------------
+
+  // INTEGRANTE 1 (Niveles y Regresion)
+  test "Isabella puede contratar a Marta, cobra $1560 y el presupuesto es de $1650"{
+    assert.equals(1560, marta.cobra(fiestaIsabella))
+    assert.equals(1650, isabella.presupuestoMaximo())
+    assert.that(isabella.puedeContratar(marta))
+  }
+
+  test "Nivel de proveedor con 0 de experiencia" {
+    const unProveedor = new Salon(precioPorSector = 500)
+    assert.equals(aprendiz, unProveedor.nivel())
+  }
+
+  test "Nivel de un proveedor con 500 de experiencia" {
+    const unProveedor = new Salon(precioPorSector = 500)
+    unProveedor.sumarExperiencia(500)
+    assert.equals(aprendiz, unProveedor.nivel())
+  }
+
+  test "Nivel de un proveedor con 501 de experiencia"{
+    const unProveedor = new Salon(precioPorSector = 500)
+    unProveedor.sumarExperiencia(501)
+    assert.equals(experimentado, unProveedor.nivel())
+  }
+
+  test "Nivel de un proveedor con 1000 de experiencia"{
+    const unProveedor = new Salon(precioPorSector = 500)
+    unProveedor.sumarExperiencia(1000)
+    assert.equals(experimentado, unProveedor.nivel())
+  }
+
+  test "Nivel de un proveedor con 1001 de experiencia"{
+    const unProveedor = new Salon(precioPorSector = 500)
+    unProveedor.sumarExperiencia(1001)
+    assert.equals(maestro, unProveedor.nivel())
+  }
+
+
+  // INTEGRANTE 2 (Complejidad, experiencia y criterio de derroche)
+  // ---------------- Complejidad  ----------------
+
+  test "Complejidad de la fiesta de Isabella: dura 4 horas y no es complicada" {
+    assert.equals(1, fiestaIsabella.complejidad())
+  }
+  test "Complejidad de la fiesta de Milena: dura 6 horas y no es complicada" {
+    assert.equals(3, fiestaMilena.complejidad())
+  }
+  test "Complejidad de la fiesta de Damián: dura 8 horas y es complicada" {
+    assert.equals(5, fiestaDamian.complejidad())
+  }
+  test "Complejidad del rol de Los Tilos y de Los Pibes" {
+    assert.equals(5, losTilos.complejidadDelRol())
+    assert.equals(1, losPibes.complejidadDelRol())
+  }
+  test "Complejidad del rol de organizadores, seguridad y caterings" {
+    assert.equals(3, marta.complejidadDelRol())
+    assert.equals(2, escudo.complejidadDelRol())
+    assert.equals(2, donaRosa.complejidadDelRol())
+    assert.equals(2, elBodegon.complejidadDelRol())
+  }
+
+  // ---------------- Experiencia  ----------------
+
+  test "Un proveedor sin experiencia empieza en 0" {
+    assert.equals(0, losTilos.experiencia())
+  }
+
+  test "Damián contrata a Los Pibes. Cuánta experiencia tienen" {
+    damian.contratar(losPibes)
+    assert.equals(5, losPibes.experiencia())
+  }
+
+  test "Milena contrata a Silvina. Cuánta experiencia tiene" {
+    milena.contratar(silvina)
+    assert.equals(402, silvina.experiencia())
+  }
+
+  test "Damián contrata a Dodain. Cuál es su nivel" {
+    damian.contratar(dodain)
+    assert.equals(500, dodain.experiencia())
+    assert.equals(aprendiz, dodain.nivel())
+  }
+
+  test "Damián contrata a Dodain dos veces. Cuál es su nivel y cuánto gastó Damián" {
+    damian.contratar(dodain)
+    damian.contratar(dodain)
+    assert.equals(505, dodain.experiencia())
+    assert.equals(9600, damian.gastado())
+    assert.equals(experimentado, dodain.nivel())
+  }
+
+  test "Damián contrata a Dodain tres veces. Cuánto gastó" {
+    damian.contratar(dodain)
+    damian.contratar(dodain)
+    damian.contratar(dodain)
+    assert.equals(15360, damian.gastado())
+  }
+
+  test "Si la contratación falla por presupuesto, el proveedor no gana experiencia" {
+    assert.throwsException({ isabella.contratar(losTilos) })
+    assert.equals(0, losTilos.experiencia())
+  }
+
+  // ---------------- Criterio de derroche ----------------
+
+  test "Milena ahorra $100.000 y contrata a Los Tilos: es derrochona con el criterio clásico" {
+    milena.ahorrar(100000)
+    milena.contratar(losTilos)
+    assert.that(milena.esDerrochon())
+  }
+
+  test "Milena contrata a Los Tilos y cambia al criterio fiestero: ya no es derrochona (6 horas)" {
+    milena.ahorrar(100000)
+    milena.contratar(losTilos)
+    milena.criterioDeDerroche(criterioFiestero)
+    assert.notThat(milena.esDerrochon())
+  }
+
+  test "Damián contrata a Los Tilos: no es derrochón con el criterio fiestero (8 horas)" {
+    damian.contratar(losTilos)
+    assert.notThat(damian.esDerrochon())
+  }
+
+  test "Damián contrata a Los Tilos y cambia al criterio clásico: es derrochón (pagó $16.000)" {
+    damian.contratar(losTilos)
+    damian.criterioDeDerroche(criterioClasico)
+    assert.that(damian.esDerrochon())
+  }
+
+  test "Isabella cambia al criterio fiestero, ahorra $5.000 y contrata a Los Tilos: es derrochona (4 horas)" {
+    isabella.criterioDeDerroche(criterioFiestero)
+    isabella.ahorrar(5000)
+    isabella.contratar(losTilos)
+    assert.that(isabella.esDerrochon())
+  }
+
+// INTEGRANTE 3 (Eventos por etapas)
+  const civil = new Fiesta(duracion = 2, sectores = [new SectorPorMesas(mesas = 6, invitadosPorMesa = 5)])
+  const after = new Fiesta(duracion = 3, sectores = [new SectorPorMesas(mesas = 2, invitadosPorMesa = 5)])
+  const casamiento = new EventoPorEtapas(etapas = [civil, fiestaDamian, after])
+
+  const brunch = new Fiesta(duracion = 2, sectores = [new SectorPorMesas(mesas = 4, invitadosPorMesa = 5)])
+  const finDeSemana = new EventoPorEtapas(etapas = [casamiento, brunch])
+
+  const lucia = new Cliente(ahorros = 100000, fiesta = casamiento)
+
+  test "Cuántos invitados, sectores y horas tiene el casamiento" {
+    assert.equals(116, casamiento.invitados())
+    assert.equals(6, casamiento.cantidadDeSectores())
+    assert.equals(13, casamiento.duracion())
+  }
+
+  test "Saber si el casamiento es complicado y cuál es su complejidad" {
+    assert.that(casamiento.esComplicada())
+    assert.equals(5, casamiento.complejidad())
+  }
+
+  test "Cuánto cobra Los Tilos por el casamiento" {
+    assert.equals(39000, losTilos.cobra(casamiento))
+  }
+
+  test "Cuánto cobra Marta por el casamiento" {
+    assert.equals(5616, marta.cobra(casamiento))
+  }
+
+  test "Cuánto cobra Escudo por el casamiento" {
+    assert.equals(660, escudo.cobra(casamiento))
+  }
+
+  test "Cuánto cobra Doña Rosa por el casamiento" {
+    assert.equals(3220, donaRosa.cobra(casamiento))
+  }
+
+  test "Cuántos invitados, sectores y horas tiene el fin de semana" {
+    assert.equals(136, finDeSemana.invitados())
+    assert.equals(7, finDeSemana.cantidadDeSectores())
+    assert.equals(15, finDeSemana.duracion())
+  }
+
+  test "Saber si Lucía puede contratar a Escudo y a Los Tilos para el casamiento" {
+    assert.that(lucia.puedeContratar(escudo))
+    assert.notThat(lucia.puedeContratar(losTilos))
+  }
+
+  test "Lucía contrata a Escudo: cuánto gastó y cuánta experiencia tiene Escudo" {
+    lucia.contratar(escudo)
+    assert.equals(660, lucia.gastado())
+    assert.equals(10, escudo.experiencia())
+  }
+
+}
+

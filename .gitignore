@@ -1,0 +1,14 @@
+# Archivos generados por herramientas
+/Objetos/log/
+
+# Dependencias y compilados locales
+node_modules/
+.stack-work/
+dist-newstyle/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Apuntes
+/docus_imp_PdeP.zip
