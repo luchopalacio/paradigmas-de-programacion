@@ -68,4 +68,3 @@ Se pide saber si un entrenador es un Maestro Pokémon, y mostrar cómo tu entren
 Agregar a Pikachu, que evoluciona a Raichu (sin evolución). Pikachu no evoluciona por nivel: lo hace solamente si se le da una Piedra Trueno y ya tiene nivel 20 o más.
 
 Se pide que un Pokémon pueda recibir una Piedra Trueno. Si el Pokémon no evoluciona con la piedra, o todavía no tiene el nivel necesario, la operación debe fallar: no puede terminar como si nada hubiera pasado.
-```[cite: 1, 2]

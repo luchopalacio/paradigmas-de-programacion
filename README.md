@@ -50,3 +50,7 @@ Ejercicios prácticos, parciales y un trabajo práctico basado en *Mortal Kombat
 ## Nota
 
 Este repositorio reúne una copia personal del material producido durante la cursada. Los trabajos prácticos originalmente se realizaron en repositorios de la cátedra; acá se incluyen sus archivos como parte de una organización unificada del material de estudio.
+
+## Nota sobre los parciales
+
+Las soluciones pueden no ser las correctas o necesitar mejoras, simplemente fueron hechas a modos de práctica para los parciales
