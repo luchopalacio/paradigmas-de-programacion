@@ -35,7 +35,7 @@ class Empleado inherits AgenteIsis {
 
     method aprenderNuevaHabilidad(habilidad) { habilidades.add(habilidad) }
 
-    override method puedeUsar(habilidad) = !self.estaIncapacitado() && self.cumpleCondicion(habilidad)
+    override method puedeUsar(habilidad) = !self.estaIncapacitado() && self.seConsideraQuePoseeHabilidad(habilidad)
 
     method seConsideraQuePoseeHabilidad(habilidad) = self.poseeHabilidad(habilidad)
 
