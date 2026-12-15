@@ -12,3 +12,16 @@ Thumbs.db
 
 # Apuntes
 /docus_imp_PdeP.zip
+
+# Haskell / Stack
+.stack-work/
+**/.stack-work/
+
+# Archivos Cabal generados por Hpack
+*.cabal
+
+# GHC
+*.hi
+*.o
+*.dyn_hi
+*.dyn_o

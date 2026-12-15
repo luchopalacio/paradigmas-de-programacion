@@ -1,0 +1,11 @@
+resolver: lts-24.30
+
+packages:
+  - ./final-12-12-26
+
+ghc-options:
+  pdeprelude: -haddock
+
+extra-deps:
+  - git: https://github.com/uqbar-project/pdepreludat.git
+    commit: c9afb9913045d217ea305a9ec2dea0a66535df5a
