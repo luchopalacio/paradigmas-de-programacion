@@ -1,14 +1,11 @@
-module Funcional where
-import PdePreludat
-
 --1
-data Barrica = Barrica Number Bool String
+data Barrica = Barrica Int Bool String
 
 equilibrar :: Barrica -> Barrica
 equilibrar (Barrica intensidad _ nota) =
     Barrica intensidad True nota
 
-aumentarIntensidad :: Number -> Barrica -> Barrica
+aumentarIntensidad :: Int -> Barrica -> Barrica
 aumentarIntensidad incremento (Barrica intensidad equilibrada nota) =
     Barrica (intensidad + incremento) equilibrada nota
 
@@ -16,13 +13,13 @@ agregarNota :: String -> Barrica -> Barrica
 agregarNota agregado (Barrica intensidad equilibrada nota) =
     Barrica intensidad equilibrada (agregado ++ nota)
 
-equilibrarEIntensificar :: Number -> Barrica -> Barrica
+equilibrarEIntensificar :: Int -> Barrica -> Barrica
 equilibrarEIntensificar incremento = aumentarIntensidad incremento . equilibrar 
 
 oxigenacionSuave :: Barrica -> Barrica
 oxigenacionSuave = equilibrarEIntensificar 10
 
-trasiegoSulfitos :: Number -> Barrica -> Barrica
+trasiegoSulfitos :: Int -> Barrica -> Barrica
 trasiegoSulfitos dosis = equilibrarEIntensificar (-dosis)
 
 lacresColores :: String -> Barrica -> Barrica

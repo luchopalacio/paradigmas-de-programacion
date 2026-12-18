@@ -1,6 +1,3 @@
-module Funcional where
-import PdePreludat
-
 data Persona = Persona {
     nombre :: String, 
     posts :: [Post]
@@ -31,7 +28,7 @@ lalala persona (post : posts) = leGusta persona post && lalala persona posts
 -- función Post -> Bool, que es lo que all necesita.
 
 leGustanTodosLosPosts :: Persona -> [Post] -> Bool
-leGustoTodosLosPosts persona = all (leGusta persona) 
+leGustanTodosLosPosts persona = all (leGusta persona) 
 
 -- Se aplico una funcion de orden superior "all" que recibe una funcion que devuelve un booleano (en este caso "leGusta" aplicada parcialmente con "persona")
 -- y una lista. Lo que hace esto es preguntar si todos los posts de la lista le gustan a la persona, y tambien ganamos expresividad porque eliminamos la recursion
