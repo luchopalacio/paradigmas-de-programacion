@@ -22,7 +22,7 @@ desgasteExtremo :: [Defecto]
 desgasteExtremo = repeat "fricción excesiva"
 
 mejorProductoPara :: [Defecto] -> [Producto] -> Producto
-mejorProductoPara defectos = head . filter (idealPara defectos)
+mejorProductoPara defectos = head' . filter (idealPara defectos)
 
 idealPara :: [Defecto] -> Producto -> Bool
 idealPara defectos producto = producto defectos == []
@@ -31,6 +31,10 @@ freno :: Bool -> Producto
 freno ceramico  
     | ceramico = corrige "chillido al frenar" . corrige "recorrido largo del pedal" 
     | otherwise = corrige "desgaste moderado del disco"
+
+head' :: [a] -> a
+head' [] = error "Lista vacía"
+head' (x:xs) = x
 
 {-
 Explicar qué beneficio aporta el uso de Orden Superior en la definición de mejorProductoPara.
